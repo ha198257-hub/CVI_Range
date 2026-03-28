@@ -1645,21 +1645,22 @@ function generatePDF(includeGuide){
     var backBtn=iframe.contentDocument.createElement('button');
     backBtn.textContent='← 뒤로';
     backBtn.style.cssText='padding:13px 16px;border:1.5px solid #e2e8f0;border-radius:10px;background:#fff;color:#64748b;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap';
-    backBtn.onclick=function(){ var f=document.getElementById('print-iframe'); if(f) document.body.removeChild(f); showScreen('sc-result'); };
-    var shareBtn=iframe.contentDocument.createElement('button');
-    shareBtn.textContent='공유하기';
-    shareBtn.style.cssText='flex:1;padding:13px;border:none;border-radius:10px;background:#3db8a0;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit';
-    shareBtn.onclick=function(){
-      if(navigator.share){ navigator.share({title:'CVI 평가결과',text:'CVI Range 평가결과'}).catch(function(){}); }
+    backBtn.onclick=function(){
+      var f=document.getElementById('print-iframe');
+      if(f) document.body.removeChild(f);
+      showScreen('sc-result');
     };
     var captureBtn=iframe.contentDocument.createElement('button');
-    captureBtn.textContent='📸 캡처 저장';
+    captureBtn.textContent='저장';
     captureBtn.style.cssText='flex:1;padding:13px;border:none;border-radius:10px;background:#1a4a6b;color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit';
     captureBtn.onclick=function(){
-      captureBtn.textContent='캡처 중...';
+      captureBtn.textContent='저장 중...';
       captureBtn.disabled=true;
-      html2canvas(iframe.contentDocument.body,{scale:2,useCORS:true,backgroundColor:'#fff'}).then(function(canvas){
-        captureBtn.textContent='📸 캡처 저장';
+      // Hide bar during capture
+      bar.style.display='none';
+      html2canvas(iframe.contentDocument.body,{scale:2,useCORS:true,backgroundColor:'#fff',windowWidth:iframe.contentDocument.body.scrollWidth,windowHeight:iframe.contentDocument.body.scrollHeight}).then(function(canvas){
+        bar.style.display='flex';
+        captureBtn.textContent='저장';
         captureBtn.disabled=false;
         var name=(S.name||'결과')+'_CVI평가_개발자_'+(S.date||'')+'.png';
         if(navigator.share && /iPhone|iPad/.test(navigator.userAgent)){
@@ -1672,9 +1673,9 @@ function generatePDF(includeGuide){
         } else {
           var a=document.createElement('a');a.download=name;a.href=canvas.toDataURL('image/png');a.click();
         }
-      }).catch(function(){ captureBtn.textContent='📸 캡처 저장'; captureBtn.disabled=false; });
+      }).catch(function(){ bar.style.display='flex'; captureBtn.textContent='저장'; captureBtn.disabled=false; });
     };
-    bar.appendChild(backBtn); bar.appendChild(shareBtn); bar.appendChild(captureBtn);
+    bar.appendChild(backBtn); bar.appendChild(captureBtn);
     iframe.contentDocument.body.appendChild(bar);
   }
 
